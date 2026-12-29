@@ -193,7 +193,7 @@ These are the author's product choices for the validator, not MCA rules.
 |---|---|
 | State code `TS`, `OD`, `UT`, `LH` | Warn: format accepted, code not confirmed |
 | State code `LA` (Ladakh) | Warn: no source found showing it in a CIN |
-| Listed (`L`) with private (`PTC`) | Warn. Other private types are not flagged. |
+| Listed (`L`) with a private type (`PTC`, `OPC`, `ULT`, `GAT`) | Warn |
 | Ownership code `NGO` | Reject, with a hint that not-for-profit (Section 8) companies use `NPL` |
 
 A CIN of the wrong length gets only the length error, because the positions of its parts cannot be trusted.

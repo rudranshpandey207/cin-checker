@@ -52,13 +52,19 @@
     GAT: 'Private guarantee and association company'
   };
 
+  // Private-company types that are flagged when the number is marked listed (L).
+  var PRIVATE_TYPES = ['PTC', 'OPC', 'ULT', 'GAT'];
+
   var api = {
+    PRIVATE_TYPES: PRIVATE_TYPES,
     STATES: STATES,
     ROC_CODES: ROC_CODES,
     UNCONFIRMED_STATES: UNCONFIRMED_STATES,
     OWNERSHIP: OWNERSHIP,
     MIN_YEAR: 1850,
-    FORMAT_ONLY_NOTICE: 'Format check only. It does not confirm that this company exists or is active with MCA.'
+    FORMAT_ONLY_NOTICE: 'Format check only. It does not confirm that this company exists or is active with MCA.',
+    LLPIN_FORMAT_ONLY_NOTICE: 'Format check only. It does not confirm that this LLP exists or is active with MCA.',
+    NOT_ENCODED: 'Not encoded in LLPIN'
   };
 
   if (typeof module !== 'undefined' && module.exports) {

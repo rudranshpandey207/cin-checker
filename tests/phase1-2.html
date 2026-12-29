@@ -59,6 +59,10 @@
 
   status('L with PTC warns', put(13, 'PTC'), 'warning', /listed.*private/);
   status('U with PTC is fine', 'U' + put(13, 'PTC').slice(1), 'valid');
+  ['OPC', 'ULT', 'GAT'].forEach(function (code) {
+    status('L with ' + code + ' warns', put(13, code), 'warning', /listed.*private/);
+  });
+  status('L with GAP does not warn', put(13, 'GAP'), 'valid');
   status('NGO rejected with NPL hint', put(13, 'NGO'), 'invalid', /NPL/);
   status('unknown type', put(13, 'XYZ'), 'invalid', /company type/);
   status('OPC accepted', 'U' + put(13, 'OPC').slice(1), 'valid');

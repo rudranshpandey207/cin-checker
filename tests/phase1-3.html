@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Phase 1.3 tests</title>
+<h1>Phase 1.3: LLPIN checks</h1>
+<p id="summary">Tests did not run. Check that js/rules.js and js/validate-llpin.js exist.</p>
+<ol id="results"></ol>
+<script src="../js/rules.js"></script>
+<script src="../js/validate-llpin.js"></script>
+<script>
+(function () {
+  var R = window.CinRules;
+  var v = window.LlpinValidator.validateLlpin;
+  var passed = 0, total = 0;
+
+  function check(name, ok, detail) {
+    total++; if (ok) passed++;
+    var li = document.createElement('li');
+    li.textContent = (ok ? 'PASS  ' : 'FAIL  ') + name + (ok ? '' : '  | ' + JSON.stringify(detail));
+    document.getElementById('results').appendChild(li);
+  }
+  function status(name, input, expected, pattern) {
+    var r = v(input);
+    var text = r.errors.concat(r.warnings).map(function (i) { return i.message; }).join(' ');
+    check(name, r.status === expected && (!pattern || pattern.test(text)), r);
+  }
+
+  var good = v('AAA-1234');
+  check('valid LLPIN', good.status === 'valid' && good.fields.prefix === 'AAA' && good.fields.number === '1234', good);
+  check('state, year, listing are not encoded',
+    [good.fields.state, good.fields.year, good.fields.listing].every(function (x) { return x === R.NOT_ENCODED; }) &&
+    R.NOT_ENCODED === 'Not encoded in LLPIN', good.fields);
+  check('entity is LLP', good.fields.entity === 'Limited Liability Partnership', good);
+  check('format-only notice', good.notice === R.LLPIN_FORMAT_ONLY_NOTICE, good);
+  status('zeros are allowed', 'ACB-0007', 'valid');
+
+  var bare = v('AAA1234');
+  check('missing hyphen is added with a warning',
+    bare.status === 'warning' && bare.normalised === 'AAA-1234' && /missing/.test(bare.warnings[0].message), bare);
+  check('typed value is kept', bare.value === 'AAA1234', bare);
+  check('lowercase accepted', v('aaa-1234').normalised === 'AAA-1234', v('aaa-1234'));
+  status('spaces at the ends are trimmed', '  AAA-1234\t ', 'valid');
+  status('space in the middle', 'AAA 1234', 'invalid', /space/);
+  status('spaces around hyphen', 'AAA - 1234', 'invalid', /space/);
+
+  status('letter O for zero', 'AAA-12O4', 'invalid', /Position 7.*letter O/);
+  status('letter O without hyphen', 'AAA12O4', 'invalid', /Position 6.*letter O/);
+  status('letter I for one', 'AAA-I234', 'invalid', /digit 1/);
+  status('zero in the letters', 'A0A-1234', 'invalid', /Position 2.*letter O/);
+  status('digit in the letters', 'AA7-1234', 'invalid', /must be a letter/);
+  check('two bad characters give two errors', v('1AA-123X').errors.length === 2, v('1AA-123X'));
+
+  status('too short', 'AAA-123', 'invalid', /this has 6/);
+  status('too long', 'AAA-12345', 'invalid', /this has 8/);
+  status('empty', '', 'invalid', /this has 0/);
+  status('two hyphens together', 'AAA--1234', 'invalid', /2 hyphens/);
+  status('hyphens apart', 'A-AA-1234', 'invalid', /2 hyphens/);
+  status('hyphen misplaced', 'AA-A1234', 'invalid', /wrong place/);
+  status('hyphen at the end', 'AAA1234-', 'invalid', /wrong place/);
+  status('long dash', 'AAA\u20131234', 'invalid', /long dash/);
+  status('symbol', 'AAA-12#4', 'invalid', /not allowed/);
+
+  ['hello', 'hello world!', '12345678', '-------', '<b>x</b>', 'L17110MH1973PLC019786'].forEach(function (junk) {
+    var r = v(junk);
+    check('junk: ' + junk, r.status === 'invalid' && r.errors.length > 0 && r.fields === null, r);
+  });
+  check('no input at all', v(undefined).status === 'invalid', v(undefined));
+
+  document.getElementById('summary').textContent =
+    passed + ' of ' + total + ' passed' + (passed === total ? '.' : '. Look for FAIL below.');
+})();
+</script>
+</html>

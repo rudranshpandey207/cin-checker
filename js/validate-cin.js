@@ -137,9 +137,10 @@
       registration: checkRegistration(cin.slice(15), out)
     };
 
-    if (cin.charAt(0) === 'L' && cin.slice(12, 15) === 'PTC') {
+    var type = cin.slice(12, 15);
+    if (cin.charAt(0) === 'L' && R.PRIVATE_TYPES.indexOf(type) !== -1) {
       out.warnings.push(issue('ownership', 13, 15,
-        'Marked listed (L) but the type is private (PTC). This is unusual; please check the number.'));
+        'Marked listed (L) but the type is private (' + type + '). This is unusual; please check the number.'));
     }
 
     out.status = out.errors.length ? 'invalid' : out.warnings.length ? 'warning' : 'valid';
