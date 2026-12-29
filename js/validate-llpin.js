@@ -26,7 +26,9 @@
       var c = text.charAt(i);
       var at = i + 1;
       if (c === '-') hyphens.push(at);
-      else if (/\s/.test(c)) {
+      else if (/[\u00AD\u200B-\u200F\u2060\uFEFF]/.test(c)) {
+        errors.push(issue('format', at, at, 'Position ' + at + ' is a hidden character. Remove it.'));
+      } else if (/\s/.test(c)) {
         errors.push(issue('format', at, at, 'Position ' + at + ' is a space. Remove it.'));
       } else if (/[\u2010-\u2015\u2212]/.test(c)) {
         errors.push(issue('hyphen', at, at, 'Position ' + at + ' is a long dash. Use a plain hyphen (-).'));

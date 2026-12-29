@@ -2,7 +2,7 @@
 
 Paste a list of Indian company CINs and LLPINs, one per line, and see what each one means.
 
-> **Status: Phase 1.3 (input cleaning, CIN and LLPIN checks). There is no page yet.** Anything marked *Planned* does not exist. Anything marked **TODO** is not yet known or verified.
+> **Status: Phase 1.4 (checking logic complete). There is no page yet.** Anything marked *Planned* does not exist. Anything marked **TODO** is not yet known or verified.
 
 - **Live page:** TODO (Phase 4.1)
 - **Repository:** https://github.com/rudranshpandey207/cin-checker
@@ -25,8 +25,9 @@ Plain HTML, CSS and JavaScript. No framework, build step or server.
 | Rules | `js/rules.js` | Code tables (states, company types) |
 | CIN checks | `js/validate-cin.js` | Check a CIN field by field. No page access |
 | LLPIN checks | `js/validate-llpin.js` | Check an LLPIN. State, year and listing are not guessed |
+| Entry point | `js/check.js` | `checkText(text)`: clean, route each line, return results to display |
 | Interface | `js/app.js` | *Planned* (Module 2): read input and draw results |
-| Tests | `tests/phase1-1.html` to `phase1-3.html` | Run the checks in a browser |
+| Tests | `tests/phase1-1.html` to `phase1-4.html` | Run the checks in a browser |
 
 Scripts will be ordinary (non-module) scripts, so the page also opens by double-clicking `index.html`.
 
@@ -34,7 +35,7 @@ Scripts will be ordinary (non-module) scripts, so the page also opens by double-
     CIN Checker/
     |-- index.html          (Phase 2.1)
     |-- css/styles.css      (Phase 2.1)
-    |-- js/                 classify.js, rules.js, validate-cin.js, validate-llpin.js
+    |-- js/                 classify.js, rules.js, validate-cin.js, validate-llpin.js, check.js
     |-- tests/              one test page per phase
     |-- docs/CIN_LLPIN_RULES.md
     |-- ai-chats/           exported AI conversations, unedited
@@ -66,7 +67,7 @@ Full tables, sources and confidence tags are in [docs/CIN_LLPIN_RULES.md](docs/C
 | Text that is neither | Say so plainly |
 
 ## Run it
-Tests: open `tests/phase1-1.html`, `phase1-2.html` and `phase1-3.html` in a browser.
+Tests: open `tests/phase1-1.html` to `phase1-4.html` in a browser.
 
 *Planned:* the app itself will open from `index.html`.
 

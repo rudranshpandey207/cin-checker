@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Phase 1.4 tests</title>
+<h1>Phase 1.4: the whole pipeline</h1>
+<p id="summary">Tests did not run. Check that all five files in js/ exist.</p>
+<p id="timing"></p>
+<ol id="results"></ol>
+<script src="../js/rules.js"></script>
+<script src="../js/classify.js"></script>
+<script src="../js/validate-cin.js"></script>
+<script src="../js/validate-llpin.js"></script>
+<script src="../js/check.js"></script>
+<script>
+(function () {
+  var run = window.CinCheck.checkText;
+  var GOOD = 'L17110MH1973PLC019786';
+  var passed = 0, total = 0;
+
+  function one(s) { return run(s).entries[0]; }
+  function said(e) { return e.errors.concat(e.warnings).map(function (i) { return i.message; }).join(' '); }
+  function check(name, ok, detail) {
+    total++; if (ok) passed++;
+    var li = document.createElement('li');
+    li.textContent = (ok ? 'PASS  ' : 'FAIL  ') + name + (ok ? '' : '  | ' + JSON.stringify(detail));
+    document.getElementById('results').appendChild(li);
+  }
+  function expect(name, input, kind, status, pattern) {
+    var e = one(input);
+    check(name, e.kind === kind && e.status === status && (!pattern || pattern.test(said(e))), e);
+  }
+
+  var c = one(GOOD);
+  check('CIN is ready to display', c.entity === 'Company' && c.details.listing === 'Listed' &&
+    c.details.state === 'Maharashtra' && c.details.year === 1973 &&
+    c.details.companyType === 'Public limited company' && /Format check only/.test(c.notice), c);
+  var l = one('AAA-1234');
+  check('LLPIN is ready to display', l.entity === 'LLP' && l.status === 'valid' &&
+    l.details.state === 'Not encoded in LLPIN' && l.details.year === 'Not encoded in LLPIN' &&
+    l.details.listing === 'Not encoded in LLPIN', l);
+
+  expect('lowercase CIN', GOOD.toLowerCase(), 'CIN', 'valid');
+  expect('tabs and no-break spaces at the ends', '\t\u00a0' + GOOD + ' \t', 'CIN', 'valid');
+  expect('letter O in LLPIN', 'AAA-12O4', 'LLPIN', 'invalid', /Position 7.*letter O/);
+  expect('letter O in LLPIN, no hyphen', 'AAA12O4', 'LLPIN', 'invalid', /Position 6.*letter O/);
+  expect('all letter O digits', 'AAA-OOOO', 'LLPIN', 'invalid', /letter O/);
+  expect('short LLPIN', 'AAA-123', 'LLPIN', 'invalid', /this has 6/);
+  expect('long LLPIN', 'AAA-12345', 'LLPIN', 'invalid', /this has 8/);
+  expect('missing hyphen', 'AAA1234', 'LLPIN', 'warning', /missing/);
+  expect('two hyphens', 'AAA--1234', 'LLPIN', 'invalid', /2 hyphens/);
+  expect('misplaced hyphen', 'AA-A1234', 'LLPIN', 'invalid', /wrong place/);
+  expect('long dash', 'AAA\u20131234', 'LLPIN', 'invalid', /long dash/);
+  expect('space in LLPIN', 'AAA 1234', 'LLPIN', 'invalid', /space/);
+  expect('tab in LLPIN', 'AAA\t1234', 'LLPIN', 'invalid', /space/);
+  expect('hidden character in LLPIN', 'AAA-12\u200B34', 'LLPIN', 'invalid', /hidden character/);
+  expect('letter O in CIN', GOOD.replace('019786', 'O19786'), 'CIN', 'invalid', /Position 16.*letter O/);
+  expect('short CIN', GOOD.slice(0, 20), 'CIN', 'invalid', /this has 20/);
+  expect('long CIN', GOOD + '1', 'CIN', 'invalid', /this has 22/);
+  expect('space in CIN', 'L17110 MH1973PLC019786', 'CIN', 'invalid', /Position 7 is a space/);
+  expect('trailing comma', GOOD + ',', 'CIN', 'invalid', /Position 22 is ","/);
+  expect('hidden character in CIN', 'L17110MH\u200B1973PLC019786', 'CIN', 'invalid', /hidden/);
+  expect('space and letter O together', 'L17110 MH1973PLC O19786', 'CIN', 'invalid', /space.*letter O/);
+  check('suggestion offered, not applied', one('L17110 MH1973PLC019786').suggestion === GOOD &&
+    one('AAA 1234').suggestion === 'AAA-1234' && one('AAA-12O4').suggestion === null, one('AAA 1234'));
+  expect('future year', GOOD.replace('1973', String(new Date().getFullYear() + 1)), 'CIN', 'invalid', /future/);
+  expect('listed OPC warns', GOOD.replace('PLC', 'OPC'), 'CIN', 'warning', /private/);
+
+  ['DC', 'MR', 'ME', 'UW', 'WR'].forEach(function (code) {
+    var e = one('U62013' + code + '2026PTC469687');
+    check('2026 RoC code ' + code, e.status === 'valid' && !!e.details.state && !!e.details.stateOffice, e);
+  });
+
+  var d = run('AAA-1234\n\nAAA1234\naaa-1234\n' + GOOD + '\n ' + GOOD.toLowerCase());
+  check('duplicates across hyphen forms and case',
+    JSON.stringify(d.entries.map(function (e) { return e.duplicateOf; })) === '[null,1,1,null,5]', d);
+  check('line numbers skip blanks', d.entries[1].lineNumber === 3, d.entries);
+  check('summary counts', JSON.stringify(d.summary) ===
+    '{"total":5,"valid":4,"warning":1,"invalid":0,"cin":2,"llpin":3,"unknown":0,"duplicates":3}', d.summary);
+  check('empty input', run('').summary.total === 0 && run(null).entries.length === 0);
+
+  ['hello', 'hello world!', '12345678', 'ABCDE1234F', '<b>x</b>', 'Reliance Industries Limited, Mumbai'].forEach(function (junk) {
+    expect('junk: ' + junk, junk, 'UNKNOWN', 'invalid');
+  });
+  expect('very long single line', 'AAA-1234' + new Array(100000).join(','), 'UNKNOWN', 'invalid');
+
+  // Speed, with a mix of good, broken and junk lines.
+  var mix = [GOOD, 'AAA-1234', 'AAA-12O4', 'L17110 MH1973PLC019786', 'hello', ''];
+  [[1200, 500], [10000, 3000]].forEach(function (pair) {
+    var lines = [];
+    for (var i = 0; i < pair[0]; i++) lines.push(mix[i % mix.length]);
+    var start = performance.now();
+    var out = run(lines.join('\n'));
+    var ms = Math.round(performance.now() - start);
+    check(pair[0] + ' lines in under ' + pair[1] + ' ms', ms < pair[1] && out.summary.total === lines.filter(Boolean).length, ms);
+    document.getElementById('timing').textContent += pair[0] + ' lines took ' + ms + ' ms. ';
+  });
+
+  document.getElementById('summary').textContent =
+    passed + ' of ' + total + ' passed' + (passed === total ? '.' : '. Look for FAIL below.');
+})();
+</script>
+</html>

@@ -175,7 +175,7 @@ A pass means the text is correctly formed. It does **not** mean the company or L
 | `l17110mh1973plc019786` | Accept, show in capitals, note it |
 | Leading or trailing spaces | Trim |
 | Spaces inside the number | Invalid; say so |
-| `AAA1234` | Invalid; suggest `AAA-1234` |
+| `AAA1234` | Accept with a warning; read as `AAA-1234` |
 | `AAA--1234`, long dash | Invalid; point to the hyphen |
 | Letter `O` where a digit belongs, `0` where a letter belongs | Invalid; give the position |
 | 20 or 22 characters | Invalid; give expected and actual length |
