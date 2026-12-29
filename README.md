@@ -2,7 +2,7 @@
 
 Paste a list of Indian company CINs and LLPINs, one per line, and see what each one means.
 
-> **Status: Phase 1.4 (checking logic complete). There is no page yet.** Anything marked *Planned* does not exist. Anything marked **TODO** is not yet known or verified.
+> **Status: Phase 2.1 (first working page). Not yet deployed.** Anything marked *Planned* does not exist. Anything marked **TODO** is not yet known or verified.
 
 - **Live page:** TODO (Phase 4.1)
 - **Repository:** https://github.com/rudranshpandey207/cin-checker
@@ -26,16 +26,16 @@ Plain HTML, CSS and JavaScript. No framework, build step or server.
 | CIN checks | `js/validate-cin.js` | Check a CIN field by field. No page access |
 | LLPIN checks | `js/validate-llpin.js` | Check an LLPIN. State, year and listing are not guessed |
 | Entry point | `js/check.js` | `checkText(text)`: clean, route each line, return results to display |
-| Interface | `js/app.js` | *Planned* (Module 2): read input and draw results |
+| Interface | `index.html`, `css/styles.css`, `js/app.js` | The page: read input, show summary and results |
 | Tests | `tests/phase1-1.html` to `phase1-4.html` | Run the checks in a browser |
 
 Scripts will be ordinary (non-module) scripts, so the page also opens by double-clicking `index.html`.
 
 ## Folder layout
     CIN Checker/
-    |-- index.html          (Phase 2.1)
-    |-- css/styles.css      (Phase 2.1)
-    |-- js/                 classify.js, rules.js, validate-cin.js, validate-llpin.js, check.js
+    |-- index.html
+    |-- css/styles.css
+    |-- js/                 classify.js, rules.js, validate-cin.js, validate-llpin.js, check.js, app.js
     |-- tests/              one test page per phase
     |-- docs/CIN_LLPIN_RULES.md
     |-- ai-chats/           exported AI conversations, unedited
@@ -51,8 +51,9 @@ Full tables, sources and confidence tags are in [docs/CIN_LLPIN_RULES.md](docs/C
 - **Format only:** nothing is looked up with MCA.
 - Some codes are unconfirmed; the rules file says which.
 
-## Edge cases (*Planned*, to be confirmed by tests)
-| Input | Proposed behaviour |
+## Edge cases
+Handling of very long lists on screen is still to be tested (Phase 2.3).
+| Input | Behaviour |
 |---|---|
 | Nothing | Short prompt with an example, no error |
 | Blank lines | Ignored |
@@ -69,7 +70,7 @@ Full tables, sources and confidence tags are in [docs/CIN_LLPIN_RULES.md](docs/C
 ## Run it
 Tests: open `tests/phase1-1.html` to `phase1-4.html` in a browser.
 
-*Planned:* the app itself will open from `index.html`.
+The app: open `index.html` in a browser.
 
 ## Deploy on GitHub Pages
 1. Push the code to a public repository, with `index.html` at the top level.
@@ -81,6 +82,6 @@ Tests: open `tests/phase1-1.html` to `phase1-4.html` in a browser.
 Reference: https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
 
 ## Browser and privacy notes
-- *Planned:* checking happens in your browser. Pasted numbers are not sent anywhere.
+- Checking happens in your browser. The page makes no requests with your input.
 - GitHub Pages [logs visitors' IP addresses](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) for security purposes.
 - Browsers and devices tested: TODO (Phase 4.3)
