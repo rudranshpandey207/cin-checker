@@ -97,11 +97,11 @@
 
   function checkOwnership(code, out) {
     if (has(R.OWNERSHIP, code)) return { code: code, label: R.OWNERSHIP[code] };
-    var hint = code === 'NGO'
-      ? ' NGO is not a CIN code. Not-for-profit (Section 8) companies use NPL.'
-      : /\d/.test(code) ? ' This part must be three letters.' : '';
-    out.errors.push(issue('ownership', 13, 15,
-      'Positions 13-15: ' + show(code) + ' is not a known company type code.' + hint));
+    var message = code === 'NGO'
+      ? '"NGO" is not a valid CIN code. Not-for-profit (Section 8) companies use NPL.'
+      : show(code) + ' is not a known company type code.' +
+        (/\d/.test(code) ? ' This part must be three letters.' : '');
+    out.errors.push(issue('ownership', 13, 15, 'Positions 13-15: ' + message));
     return null;
   }
 

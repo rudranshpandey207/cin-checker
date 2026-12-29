@@ -1,5 +1,5 @@
 /*
- * Phase 2.1: connect the page to CinCheck.checkText.
+ * Phases 2.1-2.2: connect the page to CinCheck.checkText, filter and export.
  * Pasted text is only ever written with textContent, never as HTML.
  */
 (function () {
@@ -24,8 +24,21 @@
   var input = document.getElementById('input');
   var message = document.getElementById('message');
   var results = document.getElementById('results');
-  var summary = document.getElementById('summary');
+  var filters = document.getElementById('filters');
   var rows = document.getElementById('rows');
+  var shown = document.getElementById('shown');
+  var exportStatus = document.getElementById('export-status');
+
+  var FILTERS = [
+    { key: 'all', label: 'All', match: function () { return true; } },
+    { key: 'valid', label: 'Valid', match: function (e) { return e.status === 'valid'; } },
+    { key: 'warning', label: 'Warnings', match: function (e) { return e.status === 'warning'; } },
+    { key: 'invalid', label: 'Invalid', match: function (e) { return e.status === 'invalid'; } },
+    { key: 'duplicate', label: 'Duplicates', match: function (e) { return e.duplicateOf !== null; } }
+  ];
+
+  var entries = [];
+  var current = FILTERS[0];
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -45,7 +58,8 @@
     var missing = value === null || value === undefined;
     var box = pair(label, missing ? 'Could not read' : value,
       missing || value === 'Not encoded in LLPIN' ? 'muted' : null);
-    if (note) box.lastChild.appendChild(el('span', 'note', note));
+    // Kept as real text so it still reads correctly when selected and copied.
+    if (note) box.lastChild.appendChild(document.createTextNode(' (' + note + ')'));
     return box;
   }
 
@@ -96,18 +110,88 @@
     return item;
   }
 
-  function showSummary(s) {
-    summary.textContent = '';
-    [['Total', s.total], ['Valid', s.valid], ['Warnings', s.warning],
-     ['Invalid', s.invalid], ['Duplicates', s.duplicates]].forEach(function (c) {
-      summary.appendChild(pair(c[0], c[1]));
+  function visible() {
+    return entries.filter(current.match);
+  }
+
+  // Show only the rows that match, and say what copy and download will include.
+  function applyFilter(filter) {
+    current = filter;
+    var count = 0;
+    entries.forEach(function (entry, index) {
+      var match = filter.match(entry);
+      rows.children[index].hidden = !match;
+      if (match) count++;
     });
+    Array.prototype.forEach.call(filters.children, function (button) {
+      button.setAttribute('aria-pressed', String(button.dataset.key === filter.key));
+    });
+    shown.textContent = !count ? 'No lines under ' + filter.label + '.'
+      : filter.key === 'all' ? 'Copy and download include every line.'
+      : 'Showing ' + count + ' of ' + entries.length + '. Copy and download include only these.';
+    document.getElementById('copy').disabled = !count;
+    document.getElementById('download').disabled = !count;
+    exportStatus.textContent = '';
+  }
+
+  function showFilters() {
+    filters.textContent = '';
+    FILTERS.forEach(function (filter) {
+      var button = el('button');
+      button.type = 'button';
+      button.dataset.key = filter.key;
+      button.appendChild(el('span', 'filter-label', filter.label));
+      button.appendChild(document.createTextNode(' '));
+      button.appendChild(el('span', 'filter-count', entries.filter(filter.match).length));
+      button.addEventListener('click', function () { applyFilter(filter); });
+      filters.appendChild(button);
+    });
+  }
+
+  // For browsers that refuse the clipboard API.
+  function copyByHand(text) {
+    var box = el('textarea', 'sr-only');
+    box.value = text;
+    document.body.appendChild(box);
+    box.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+    box.remove();
+    return ok;
+  }
+
+  function copy() {
+    var list = visible();
+    var text = window.CinExport.toTsv(list);
+    function done(ok) {
+      exportStatus.textContent = ok
+        ? 'Copied ' + list.length + (list.length === 1 ? ' line.' : ' lines.') + ' Paste into a spreadsheet or email.'
+        : 'Could not copy. Use Download CSV instead.';
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(copyByHand(text)); });
+    } else {
+      done(copyByHand(text));
+    }
+  }
+
+  function download() {
+    // The leading BOM tells Excel the file is UTF-8.
+    var blob = new Blob(['\ufeff' + window.CinExport.toCsv(visible())], { type: 'text/csv;charset=utf-8' });
+    var link = el('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'cin-check-' + current.key + '.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
   }
 
   function reset(text) {
     results.hidden = true;
     rows.textContent = '';
-    summary.textContent = '';
+    filters.textContent = '';
+    entries = [];
     message.classList.remove('sr-only');
     message.textContent = text || '';
   }
@@ -122,7 +206,9 @@
     out.entries.forEach(function (entry) { fragment.appendChild(row(entry)); });
     rows.textContent = '';
     rows.appendChild(fragment);
-    showSummary(out.summary);
+    entries = out.entries;
+    showFilters();
+    applyFilter(FILTERS[0]);
     results.hidden = false;
     var s = out.summary;
     message.classList.add('sr-only');
@@ -150,6 +236,9 @@
     input.value = SAMPLE;
     check();
   });
+
+  document.getElementById('copy').addEventListener('click', copy);
+  document.getElementById('download').addEventListener('click', download);
 
   document.getElementById('clear').addEventListener('click', function () {
     input.value = '';

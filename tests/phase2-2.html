@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Phase 2.2 tests</title>
+<h1>Phase 2.2: export and message text</h1>
+<p id="summary">Tests did not run. Check that the files in js/ exist.</p>
+<ol id="results"></ol>
+<script src="../js/rules.js"></script>
+<script src="../js/classify.js"></script>
+<script src="../js/validate-cin.js"></script>
+<script src="../js/validate-llpin.js"></script>
+<script src="../js/check.js"></script>
+<script src="../js/export.js"></script>
+<script>
+(function () {
+  var X = window.CinExport;
+  var run = window.CinCheck.checkText;
+  var passed = 0, total = 0;
+  function check(name, ok, detail) {
+    total++; if (ok) passed++;
+    var li = document.createElement('li');
+    li.textContent = (ok ? 'PASS  ' : 'FAIL  ') + name + (ok ? '' : '  | ' + JSON.stringify(detail));
+    document.getElementById('results').appendChild(li);
+  }
+
+  var list = run('L17110MH1973PLC019786\nAAA-1234\naaa1234').entries;
+  var table = X.toTable(list);
+  check('header plus one row per entry', table.length === 4, table);
+  check('every row has every column', table.every(function (r) { return r.length === X.HEADERS.length; }), table);
+  check('values land in their columns', table[1][1] === 'L17110MH1973PLC019786' && table[1][5] === 'Maharashtra' &&
+    table[1][7] === '1973', table[1]);
+  check('LLPIN says not encoded', table[2][5] === 'Not encoded in LLPIN', table[2]);
+  check('duplicate line is exported', table[3][12] === '2', table[3]);
+  check('every row says format only', table.slice(1).every(function (r) { return /Format only/.test(r[13]); }), table);
+
+  ['=1+1', '+1', '-1', '@SUM(A1)'].forEach(function (bad) {
+    var cell = X.toTable(run(bad).entries)[1][1];
+    check('formula is neutralised: ' + bad, cell.charAt(0) === "'", cell);
+  });
+  var quoted = X.toCsv(run('say "hi", ok').entries);
+  check('quotes are doubled and commas stay inside the cell', quoted.indexOf('"SAY ""HI"", OK"') !== -1, quoted);
+  check('CSV uses Windows line endings', X.toCsv(list).split('\r\n').length === 5);
+  check('copied text has one tab between columns',
+    X.toTsv(list).split('\n').every(function (l) { return l.split('\t').length === X.HEADERS.length; }));
+  check('empty list gives only headers', X.toTable([]).length === 1);
+
+  var ngo = run('U85300MH2015NGO123456').entries[0].errors;
+  check('NGO message says it once', ngo.length === 1 &&
+    ngo[0].message === 'Positions 13-15: "NGO" is not a valid CIN code. Not-for-profit (Section 8) companies use NPL.', ngo);
+
+  document.getElementById('summary').textContent =
+    passed + ' of ' + total + ' passed' + (passed === total ? '.' : '. Look for FAIL below.');
+})();
+</script>
+</html>

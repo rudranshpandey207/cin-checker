@@ -34,7 +34,13 @@
 
     <section id="results" aria-labelledby="results-title" hidden>
       <h2 id="results-title">Results</h2>
-      <dl id="summary" class="summary"></dl>
+      <div id="filters" class="filters" role="group" aria-label="Show lines"></div>
+      <div class="exports">
+        <button type="button" id="copy">Copy results</button>
+        <button type="button" id="download">Download CSV</button>
+        <span id="export-status" role="status"></span>
+      </div>
+      <p id="shown" class="shown"></p>
       <ol id="rows" class="rows"></ol>
     </section>
   </main>
@@ -44,6 +50,7 @@
   <script src="js/validate-cin.js"></script>
   <script src="js/validate-llpin.js"></script>
   <script src="js/check.js"></script>
+  <script src="js/export.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
