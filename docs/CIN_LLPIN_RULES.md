@@ -183,11 +183,17 @@ A pass means the text is correctly formed. It does **not** mean the company or L
 | Duplicate lines | Mark as duplicate, still decode |
 | Blank lines | Ignore |
 | Unknown state or ownership code | Invalid; name the code |
-| Ambiguous state code (`TS`, `OD`, `UT`, `LH`) | Accept with a "not confirmed" warning |
+| Ambiguous state code (`TS`, `OD`, `UT`, `LH`, `LA`) | Accept with a "not confirmed" warning |
 | Industry code | Never rejected for not being in a NIC list |
 
-## 5. Decisions needed before Module 1
-1. Ambiguous state codes: warn (proposed) or reject?
-2. `LA`: warn (proposed) or reject?
-3. `NGO`: reject as unknown (proposed)?
-4. `L` with a private type such as `PTC`: warn (proposed)? I have not verified a rule that forbids it.
+## 5. Locked decisions (2026-12-29)
+These are the author's product choices for the validator, not MCA rules.
+
+| Input | Result |
+|---|---|
+| State code `TS`, `OD`, `UT`, `LH` | Warn: format accepted, code not confirmed |
+| State code `LA` (Ladakh) | Warn: no source found showing it in a CIN |
+| Listed (`L`) with private (`PTC`) | Warn. Other private types are not flagged. |
+| Ownership code `NGO` | Reject, with a hint that not-for-profit (Section 8) companies use `NPL` |
+
+A CIN of the wrong length gets only the length error, because the positions of its parts cannot be trusted.

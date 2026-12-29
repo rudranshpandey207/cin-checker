@@ -2,7 +2,7 @@
 
 Paste a list of Indian company CINs and LLPINs, one per line, and see what each one means.
 
-> **Status: Phase 0.2 (rules research). The app is not built yet.** Anything marked *Planned* does not exist. Anything marked **TODO** is not yet known or verified.
+> **Status: Phase 1.2 (input cleaning and CIN checks). There is no page yet.** Anything marked *Planned* does not exist. Anything marked **TODO** is not yet known or verified.
 
 - **Live page:** TODO (Phase 4.1)
 - **Repository:** https://github.com/rudranshpandey207/cin-checker
@@ -13,7 +13,7 @@ Paste a list of Indian company CINs and LLPINs, one per line, and see what each 
 - It does **not** look anything up with the Ministry of Corporate Affairs (MCA). A correctly formed number may belong to no company at all.
 - A decoded value reflects the text of the number, which may not match the company's current records.
 
-## Architecture (*Planned*)
+## Architecture
 Plain HTML, CSS and JavaScript. No framework, build step or server.
 
     pasted text -> split into lines -> identify CIN or LLPIN -> check each part -> show results
@@ -21,10 +21,12 @@ Plain HTML, CSS and JavaScript. No framework, build step or server.
 | Part | File | Job |
 |---|---|---|
 | Page | `index.html`, `css/styles.css` | Layout and appearance |
+| Cleaning | `js/classify.js` | Clean pasted lines, mark CIN / LLPIN / unknown, flag duplicates |
 | Rules | `js/rules.js` | Code tables (states, company types) |
-| Checker | `js/validator.js` | Pure functions: one line in, one result out. No page access |
-| Interface | `js/app.js` | Reads input and draws results |
-| Tests | `tests/tests.html`, `tests/tests.js` | Run the checker in a browser |
+| CIN checks | `js/validate-cin.js` | Check a CIN field by field. No page access |
+| LLPIN checks | `js/validate-llpin.js` | *Planned* (Phase 1.3) |
+| Interface | `js/app.js` | *Planned* (Module 2): read input and draw results |
+| Tests | `tests/phase1-1.html`, `tests/phase1-2.html` | Run the checks in a browser |
 
 Scripts will be ordinary (non-module) scripts, so the page also opens by double-clicking `index.html`.
 
@@ -32,8 +34,8 @@ Scripts will be ordinary (non-module) scripts, so the page also opens by double-
     CIN Checker/
     |-- index.html          (Phase 2.1)
     |-- css/styles.css      (Phase 2.1)
-    |-- js/                 (Phases 1.1 to 2.2)
-    |-- tests/              (Phase 1.1 onwards)
+    |-- js/                 classify.js, rules.js, validate-cin.js
+    |-- tests/              one test page per phase
     |-- docs/CIN_LLPIN_RULES.md
     |-- ai-chats/           exported AI conversations, unedited
     |-- README.md
@@ -64,7 +66,9 @@ Full tables, sources and confidence tags are in [docs/CIN_LLPIN_RULES.md](docs/C
 | Text that is neither | Say so plainly |
 
 ## Run it
-*Planned:* open `index.html` in a browser. Tests: open `tests/tests.html`.
+Tests: open `tests/phase1-1.html` and `tests/phase1-2.html` in a browser.
+
+*Planned:* the app itself will open from `index.html`.
 
 ## Deploy on GitHub Pages
 1. Push the code to a public repository, with `index.html` at the top level.

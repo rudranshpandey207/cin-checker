@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Phase 1.2 tests</title>
+<h1>Phase 1.2: CIN field checks</h1>
+<p id="summary">Tests did not run. Check that js/rules.js and js/validate-cin.js exist.</p>
+<ol id="results"></ol>
+<script src="../js/rules.js"></script>
+<script src="../js/validate-cin.js"></script>
+<script>
+(function () {
+  var R = window.CinRules;
+  var GOOD = 'L17110MH1973PLC019786';
+  var passed = 0, total = 0;
+
+  // A fixed year keeps the results the same whenever the tests run.
+  function v(s) { return window.CinValidator.validateCin(s, { currentYear: 2026 }); }
+  function put(from, text) { return GOOD.slice(0, from - 1) + text + GOOD.slice(from - 1 + text.length); }
+  function said(list) { return list.map(function (i) { return i.message; }).join(' '); }
+
+  function check(name, ok, detail) {
+    total++; if (ok) passed++;
+    var li = document.createElement('li');
+    li.textContent = (ok ? 'PASS  ' : 'FAIL  ') + name + (ok ? '' : '  | ' + JSON.stringify(detail));
+    document.getElementById('results').appendChild(li);
+  }
+  function status(name, input, expected, pattern) {
+    var r = v(input);
+    var text = said(r.errors) + ' ' + said(r.warnings);
+    check(name, r.status === expected && (!pattern || pattern.test(text)), r);
+  }
+
+  var good = v(GOOD);
+  check('good CIN decodes', good.status === 'valid' && good.fields.listing.label === 'Listed' &&
+    good.fields.state.name === 'Maharashtra' && good.fields.year.value === 1973 &&
+    good.fields.ownership.code === 'PLC' && good.fields.registration.number === '019786', good);
+  check('format-only notice is attached', good.notice === R.FORMAT_ONLY_NOTICE, good);
+  status('lowercase accepted', GOOD.toLowerCase(), 'valid');
+
+  // Break one character at a time.
+  for (var p = 1; p <= 21; p++) {
+    var r = v(put(p, '#'));
+    check('broken position ' + p, r.status === 'invalid' && r.errors.length === 1 &&
+      r.errors[0].from <= p && r.errors[0].to >= p, r);
+  }
+
+  status('letter O for zero', put(16, 'O'), 'invalid', /Position 16.*letter O/);
+  status('bad listing flag', put(1, 'X'), 'invalid', /L \(listed\) or U/);
+  status('too short', GOOD.slice(0, 20), 'invalid', /has 20 \(1 too few\)/);
+  status('too long', GOOD + '12', 'invalid', /has 23 \(2 too many\)/);
+  status('empty', '', 'invalid', /has 0/);
+
+  status('year 1849', put(9, '1849'), 'invalid', /too early/);
+  status('year 1850', put(9, '1850'), 'valid');
+  status('this year', put(9, '2026'), 'valid');
+  status('next year', put(9, '2027'), 'invalid', /future/);
+  check('default year comes from the clock',
+    window.CinValidator.validateCin(put(9, String(new Date().getFullYear()))).status === 'valid');
+
+  status('L with PTC warns', put(13, 'PTC'), 'warning', /listed.*private/);
+  status('U with PTC is fine', 'U' + put(13, 'PTC').slice(1), 'valid');
+  status('NGO rejected with NPL hint', put(13, 'NGO'), 'invalid', /NPL/);
+  status('unknown type', put(13, 'XYZ'), 'invalid', /company type/);
+  status('OPC accepted', 'U' + put(13, 'OPC').slice(1), 'valid');
+  Object.keys(R.OWNERSHIP).forEach(function (code) {
+    status('type ' + code + ' accepted', 'U' + put(13, code).slice(1), 'valid');
+  });
+
+  Object.keys(R.UNCONFIRMED_STATES).forEach(function (code) {
+    status(code + ' warns', put(7, code), 'warning', /not confirmed/);
+  });
+  ['DC', 'MR', 'ME', 'UW', 'WR'].forEach(function (code) {
+    var r = v(put(7, code));
+    check('2026 RoC code ' + code, r.status === 'valid' && !!r.fields.state.office, r);
+  });
+  var codes = Object.keys(R.STATES).concat(Object.keys(R.ROC_CODES));
+  check('all ' + codes.length + ' confirmed or listed codes accepted',
+    codes.every(function (c) { return v(put(7, c)).status === 'valid'; }));
+  status('unknown state', put(7, 'ZZ'), 'invalid', /not a known state/);
+  status('CG gets a hint', put(7, 'CG'), 'invalid', /written CT/);
+  check('object property names are not codes', v(put(13, 'constructor'.slice(0, 3))).status === 'invalid');
+
+  var many = v('X1711OMH2099NGO01978A');
+  check('all errors reported together', many.errors.length === 5, many.errors);
+  var both = v(put(7, 'TS').slice(0, 12) + 'PTC019786');
+  check('two warnings together', both.status === 'warning' && both.warnings.length === 2, both);
+
+  document.getElementById('summary').textContent =
+    passed + ' of ' + total + ' passed' + (passed === total ? '.' : '. Look for FAIL below.');
+})();
+</script>
+</html>
