@@ -169,10 +169,10 @@ Foreign company (FCRN) and foreign LLP (FLLPIN) numbers are outside this task.
 ## 3. Format only
 A pass means the text is correctly formed. It does **not** mean the company or LLP exists, is active, or still has this number. Nothing is looked up with MCA.
 
-## 4. Edge cases for Module 1 (proposed, not built)
-| Input | Proposed result |
+## 4. Edge cases agreed for Module 1
+| Input | Result |
 |---|---|
-| `l17110mh1973plc019786` | Accept, show in capitals, note it |
+| `l17110mh1973plc019786` | Accept and show in capitals (no notice is shown) |
 | Leading or trailing spaces | Trim |
 | Spaces inside the number | Invalid; say so |
 | `AAA1234` | Accept with a warning; read as `AAA-1234` |
