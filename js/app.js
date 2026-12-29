@@ -19,7 +19,7 @@
     'aaa-1234'
   ].join('\n');
 
-  var STATUS = { valid: 'Valid', warning: 'Valid, with a warning', invalid: 'Invalid' };
+  var STATUS = { valid: 'Valid', warning: 'Warning', invalid: 'Invalid' };
 
   var form = document.getElementById('form');
   var input = document.getElementById('input');
@@ -69,22 +69,46 @@
     return box;
   }
 
-  function field(label, value, note) {
+  // Length of each CIN part: listing, industry, state, year, ownership, number.
+  var CIN_PARTS = [1, 5, 2, 4, 3, 6];
+
+  // A 21-character CIN is split into its parts, and any part with a problem is marked.
+  function numberHeading(entry) {
+    if (entry.kind !== 'CIN' || entry.value.length !== 21) {
+      return el('h3', 'number', shorten(entry.value));
+    }
+    var heading = el('h3', 'number');
+    var start = 1;
+    CIN_PARTS.forEach(function (length) {
+      var end = start + length - 1;
+      function touches(issue) { return issue.from <= end && issue.to >= start; }
+      var className = 'part' + (entry.errors.some(touches) ? ' bad'
+        : entry.warnings.some(touches) ? ' check' : '');
+      heading.appendChild(el('span', className, entry.value.slice(start - 1, end)));
+      start = end + 1;
+    });
+    return heading;
+  }
+
+  function field(label, value, note, positions) {
     var missing = value === null || value === undefined;
     var box = pair(label, missing ? 'Could not read' : value,
       missing || value === 'Not encoded in LLPIN' ? 'muted' : null);
     // Kept as real text so it still reads correctly when selected and copied.
     if (note) box.lastChild.appendChild(document.createTextNode(' (' + note + ')'));
+    if (positions) box.firstChild.appendChild(el('span', 'positions', (positions.length > 1 ? 'Positions ' : 'Position ') + positions));
     return box;
   }
 
   function detailList(entry) {
     var d = entry.details;
     var list = el('dl', 'details');
-    list.appendChild(field('Listing', d.listing));
-    list.appendChild(field('State', d.state, d.stateOffice));
-    list.appendChild(field('Year of incorporation', d.year));
-    list.appendChild(field('Company type', d.companyType));
+    // Only a CIN carries these in fixed positions.
+    var cin = entry.kind === 'CIN';
+    list.appendChild(field('Listing', d.listing, null, cin && '1'));
+    list.appendChild(field('State', d.state, d.stateOffice, cin && '7\u20138'));
+    list.appendChild(field('Year of incorporation', d.year, null, cin && '9\u201312'));
+    list.appendChild(field('Company type', d.companyType, null, cin && '13\u201315'));
     return list;
   }
 
@@ -101,8 +125,11 @@
     var item = el('li', 'row ' + entry.status);
 
     var head = el('div', 'row-head');
-    head.appendChild(el('h3', 'number', shorten(entry.value)));
-    head.appendChild(el('span', 'status', STATUS[entry.status]));
+    head.appendChild(numberHeading(entry));
+    var pills = el('div', 'pills');
+    pills.appendChild(el('span', 'pill status', STATUS[entry.status]));
+    if (entry.duplicateOf !== null) pills.appendChild(el('span', 'pill duplicate', 'Duplicate'));
+    head.appendChild(pills);
     item.appendChild(head);
 
     var meta = el('p', 'meta',
@@ -166,6 +193,24 @@
     exportStatus.textContent = '';
   }
 
+  // Speak a change to screen readers; sighted users can already see it.
+  function announce(text) {
+    message.classList.add('sr-only');
+    message.textContent = text;
+  }
+
+  function showMore() {
+    var before = drawn;
+    drawMore(visible());
+    announce(shown.textContent);
+    // Carry on from the first new row, so keyboard focus is not lost with the button.
+    var next = rows.children[before];
+    if (next) {
+      next.tabIndex = -1;
+      next.focus();
+    }
+  }
+
   function showFilters() {
     filters.textContent = '';
     FILTERS.forEach(function (filter) {
@@ -175,7 +220,10 @@
       button.appendChild(el('span', 'filter-label', filter.label));
       button.appendChild(document.createTextNode(' '));
       button.appendChild(el('span', 'filter-count', number(entries.filter(filter.match).length)));
-      button.addEventListener('click', function () { applyFilter(filter); });
+      button.addEventListener('click', function () {
+        applyFilter(filter);
+        announce(shown.textContent);
+      });
       filters.appendChild(button);
     });
   }
@@ -268,7 +316,7 @@
     check();
   });
 
-  more.addEventListener('click', function () { drawMore(visible()); });
+  more.addEventListener('click', showMore);
   document.getElementById('copy').addEventListener('click', copy);
   document.getElementById('download').addEventListener('click', download);
 

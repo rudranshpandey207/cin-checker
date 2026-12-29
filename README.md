@@ -2,7 +2,7 @@
 
 Paste a list of Indian company CINs and LLPINs, one per line, and see what each one means.
 
-> **Status: Phase 2.3 (empty, junk and long input). Not yet deployed.** Anything marked *Planned* does not exist. Anything marked **TODO** is not yet known or verified.
+> **Status: Module 3 (design polish), awaiting review on a real phone. Deployed on GitHub Pages.** Anything marked *Planned* does not exist. Anything marked **TODO** is not yet known or verified.
 
 - **Live page:** TODO (Phase 4.1)
 - **Repository:** https://github.com/rudranshpandey207/cin-checker
@@ -87,3 +87,6 @@ Reference: https://docs.github.com/en/pages/getting-started-with-github-pages/co
 - Checking happens in your browser. The page makes no requests with your input.
 - GitHub Pages [logs visitors' IP addresses](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) for security purposes.
 - Browsers and devices tested: TODO (Phase 4.3)
+
+## Fonts
+Geist for the interface and Atkinson Hyperlegible Mono for numbers, stored in `fonts/` with their SIL Open Font License files. The page loads nothing from other sites.

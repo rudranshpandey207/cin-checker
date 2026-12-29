@@ -1,76 +1,100 @@
-/* Phase 2.1 baseline. Visual polish is Module 3. */
+/* Fonts are stored in ../fonts (SIL Open Font License), so the page calls no other site. */
+@font-face { font-family: "Geist"; font-weight: 400; font-display: swap; src: url(../fonts/geist-sans-400.woff2) format("woff2"); }
+@font-face { font-family: "Geist"; font-weight: 500; font-display: swap; src: url(../fonts/geist-sans-500.woff2) format("woff2"); }
+@font-face { font-family: "Geist"; font-weight: 600; font-display: swap; src: url(../fonts/geist-sans-600.woff2) format("woff2"); }
+/* Atkinson Hyperlegible Mono: slashed zero, and 1, I and l all differ. */
+@font-face { font-family: "Atkinson Mono"; font-weight: 400; font-display: swap; src: url(../fonts/atkinson-hyperlegible-mono-400.woff2) format("woff2"); }
+@font-face { font-family: "Atkinson Mono"; font-weight: 600; font-display: swap; src: url(../fonts/atkinson-hyperlegible-mono-600.woff2) format("woff2"); }
+
 :root {
-  --page: #f6f8fa;
+  --page: #f7f7f9;
   --surface: #ffffff;
-  --ink: #17212b;
-  --soft: #52606d;
-  --line: #d3dae2;
-  --field: #7b8794;
-  --accent: #1d4e89;
-  --ok: #17663f;
-  --warn: #855400;
-  --bad: #a32020;
-  --mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  --ink: #192839;
+  --soft: #4d5766;
+  --line: #d9dbe2;
+  --field: #7a8190;
+  --accent: #7b3c8f;
+  --accent-dark: #632f74;
+  --accent-tint: #f6eff8;
+  --ok: #14603a;
+  --ok-tint: #e7f4ec;
+  --warn: #7a4a00;
+  --warn-tint: #fdf1d8;
+  --bad: #9f1c1c;
+  --bad-tint: #fcebea;
+  --sans: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "Atkinson Mono", ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
 }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 body {
   margin: 0;
   background: var(--page);
   color: var(--ink);
-  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font: 16px/1.55 var(--sans);
 }
 
-main { max-width: 52rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
-h1 { margin: 0; font-size: 1.75rem; line-height: 1.2; }
-h2 { margin: 2rem 0 0.75rem; font-size: 1.25rem; }
-.intro { margin: 0.5rem 0 1.5rem; color: var(--soft); }
+main { max-width: 52rem; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+h1 { margin: 0; font-size: 2.25rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; }
+h2 { margin: 2.5rem 0 1rem; font-size: 1.25rem; font-weight: 600; }
+.intro { margin: 0.75rem 0 1.75rem; max-width: 34rem; color: var(--soft); font-size: 1.0625rem; }
 
-label { display: block; margin-bottom: 0.4rem; font-weight: 600; }
+form { padding: 1.25rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+label { display: block; margin-bottom: 0.5rem; font-weight: 600; }
 
 textarea {
   display: block;
   width: 100%;
-  padding: 0.75rem;
+  padding: 0.75rem 0.875rem;
   border: 1px solid var(--field);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--surface);
   color: inherit;
-  font: 1rem/1.6 var(--mono);
+  font: 1rem/1.7 var(--mono);
   resize: vertical;
 }
+textarea::placeholder { color: #636b7a; }
 
-.buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.875rem; }
 
 button {
   min-height: 2.75rem;
-  padding: 0 1.1rem;
+  padding: 0 1.15rem;
   border: 1px solid var(--field);
-  border-radius: 6px;
+  border-radius: 999px;
   background: var(--surface);
   color: var(--ink);
-  font: inherit;
+  font: 500 0.9375rem var(--sans);
   cursor: pointer;
+  touch-action: manipulation;
 }
+button:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-tint); }
+button.primary { min-width: 8rem; border-color: var(--accent); background: var(--accent); color: #fff; font-weight: 600; }
+button.primary:hover:not(:disabled) { border-color: var(--accent-dark); background: var(--accent-dark); }
+button:disabled { opacity: 0.5; cursor: default; }
 
-button.primary { border-color: var(--accent); background: var(--accent); color: #fff; font-weight: 600; min-width: 7rem; }
-:focus-visible { outline: 3px solid #e59a00; outline-offset: 2px; }
+/* One ring everywhere: dark enough to see on white, on the page and beside purple buttons. */
+:focus-visible { outline: 3px solid #1a5fd0; outline-offset: 2px; }
 
-.disclaimer { margin: 1rem 0 0; font-size: 0.9rem; color: var(--soft); }
+.disclaimer { margin: 0.875rem 0 0; font-size: 0.875rem; color: var(--soft); }
+.disclaimer strong { color: var(--ink); font-weight: 600; }
 .message { margin: 1rem 0 0; }
-.message:empty { display: none; }
+/* An empty live region stays in the page so screen readers keep listening to it. */
+.message:empty { margin: 0; }
 
 /* Read out by screen readers; sighted users see the summary bar instead. */
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .filters, .exports { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
-.filters button { padding: 0 0.9rem; }
-.filter-count { font-weight: 700; }
-.filters button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: #fff; }
-button:disabled { opacity: 0.5; cursor: default; }
-.shown { margin: 0 0 0.75rem; font-size: 0.9rem; color: var(--soft); }
+.filters button { padding: 0 1rem; border-color: var(--line); }
+.filter-count { margin-left: 0.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.filters button[aria-pressed="true"],
+.filters button[aria-pressed="true"]:hover { border-color: var(--ink); background: var(--ink); color: #fff; }
+#export-status { font-size: 0.875rem; color: var(--soft); }
+.shown { margin: 0 0 0.75rem; font-size: 0.875rem; color: var(--soft); }
 #more { width: 100%; }
 
 .rows { list-style: none; margin: 0; padding: 0; }
@@ -78,46 +102,73 @@ button:disabled { opacity: 0.5; cursor: default; }
 .row {
   overflow-wrap: anywhere;
   margin-bottom: 0.75rem;
-  padding: 0.9rem 1rem;
+  padding: 1.125rem 1.25rem;
   border: 1px solid var(--line);
-  border-left: 5px solid var(--state);
-  border-radius: 6px;
+  border-radius: 14px;
   background: var(--surface);
 }
+.row.valid { --state: var(--ok); --tint: var(--ok-tint); }
+.row.warning { --state: var(--warn); --tint: var(--warn-tint); }
+.row.invalid { --state: var(--bad); --tint: var(--bad-tint); }
+.row:focus-visible { outline-offset: 0; }
 
-.row.valid { --state: var(--ok); }
-.row.warning { --state: var(--warn); }
-.row.invalid { --state: var(--bad); }
+.row-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+.number { margin: 0; min-width: 0; font: 600 1.25rem/1.4 var(--mono); overflow-wrap: anywhere; white-space: pre-wrap; }
+/* A CIN is set apart into its six parts by spacing only, so copying it adds no spaces. */
+.number .part + .part { margin-left: 0.3em; }
+.number .part { border-bottom: 3px solid transparent; }
+.number .part.bad { border-color: var(--bad); background: var(--bad-tint); color: var(--bad); }
+.number .part.check { border-color: var(--warn); background: var(--warn-tint); color: var(--warn); }
 
-.row-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
-.number { margin: 0; min-width: 0; font: 600 1.05rem/1.4 var(--mono); overflow-wrap: anywhere; white-space: pre-wrap; }
-.status { font-weight: 600; color: var(--state); }
-.meta { margin: 0.15rem 0 0; font-size: 0.9rem; color: var(--soft); }
-.meta strong { color: var(--ink); }
+.pills { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.pill {
+  padding: 0.125rem 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.status { background: var(--tint); color: var(--state); }
+.duplicate { background: var(--accent-tint); color: var(--accent-dark); }
+
+.meta { margin: 0.375rem 0 0; font-size: 0.875rem; color: var(--soft); }
+.meta strong { color: var(--ink); font-weight: 600; }
 
 .details {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  gap: 0.6rem 1rem;
-  margin: 0.75rem 0 0;
+  gap: 0.875rem 1rem;
+  margin: 0.875rem 0 0;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--line);
 }
+.details dt { font-size: 0.8125rem; color: var(--soft); }
+.details dd { margin: 0.125rem 0 0; font-weight: 500; }
+.positions { display: block; font-family: var(--mono); font-size: 0.75rem; }
+.muted dd { color: var(--soft); font-weight: 400; }
 
-.details dt { font-size: 0.85rem; color: var(--soft); }
-.details dd { margin: 0; }
-.muted dd { color: var(--soft); }
-
-h4 { margin: 0.75rem 0 0.2rem; font-size: 0.95rem; color: var(--state); }
+.errors, .warnings { margin-top: 0.875rem; padding: 0.625rem 0.875rem; border-radius: 8px; }
+.errors { background: var(--bad-tint); }
+.warnings { background: var(--warn-tint); }
+h4 { margin: 0 0 0.125rem; font-size: 0.875rem; font-weight: 600; }
 .errors h4 { color: var(--bad); }
 .warnings h4 { color: var(--warn); }
-.row ul { margin: 0; padding-left: 1.2rem; }
-.suggestion { margin: 0.5rem 0 0; }
-code { font-family: var(--mono); overflow-wrap: anywhere; }
+.row ul { margin: 0; padding-left: 1.1rem; font-size: 0.9375rem; }
+.suggestion { margin: 0.625rem 0 0; }
+code { font-family: var(--mono); font-weight: 600; overflow-wrap: anywhere; }
 
 @media (max-width: 30rem) {
-  main { padding-top: 1.25rem; }
+  main { padding: 1.25rem 0.75rem 3rem; }
+  h1 { font-size: 1.625rem; }
+  .intro { margin: 0.5rem 0 1rem; font-size: 1rem; }
+  form { padding: 0.875rem; }
+  textarea { height: 12rem; }
+  .buttons .primary { flex-basis: 100%; }
+  .buttons button { flex: 1; min-height: 3rem; padding: 0 0.5rem; white-space: nowrap; }
+  h2 { margin-top: 1.75rem; }
   .filters button { flex: 1 1 28%; padding: 0 0.4rem; }
   .exports button { flex: 1; }
-  .details { grid-template-columns: 1fr 1fr; }
-  .buttons .primary { flex-basis: 100%; }
-  .buttons button { flex: 1; padding: 0 0.5rem; white-space: nowrap; }
+  .row { padding: 0.875rem; }
+  .number { font-size: 1.125rem; }
+  .details { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
 }
