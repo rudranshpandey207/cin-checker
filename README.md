@@ -2,10 +2,10 @@
 
 Paste a list of Indian company CINs and LLPINs, one per line, and see what each one means.
 
-> **Status: Phase 0.1. The app is not built yet.** Anything marked *Planned* does not exist. Anything marked **TODO** is not yet known or verified.
+> **Status: Phase 0.2 (rules research). The app is not built yet.** Anything marked *Planned* does not exist. Anything marked **TODO** is not yet known or verified.
 
 - **Live page:** TODO (Phase 4.1)
-- **Repository:** TODO (Phase 0.1)
+- **Repository:** https://github.com/rudranshpandey207/cin-checker
 - **Change log:** [CHANGELOG.md](CHANGELOG.md)
 
 ## What this checks, and what it does not
@@ -34,47 +34,19 @@ Scripts will be ordinary (non-module) scripts, so the page also opens by double-
     |-- css/styles.css      (Phase 2.1)
     |-- js/                 (Phases 1.1 to 2.2)
     |-- tests/              (Phase 1.1 onwards)
-    |-- docs/cin-rules.md   (Phase 0.2)
+    |-- docs/CIN_LLPIN_RULES.md
     |-- ai-chats/           exported AI conversations, unedited
     |-- README.md
     |-- CHANGELOG.md
     `-- .gitignore
 
 ## Validation rules
+Full tables, sources and confidence tags are in [docs/CIN_LLPIN_RULES.md](docs/CIN_LLPIN_RULES.md).
 
-**These are provisional.** The sources seen so far are company websites, not the MCA. Phase 0.2 will check them.
-
-### CIN (21 characters)
-Example from the task brief: `L17110MH1973PLC019786`
-
-| Position | Example | Meaning | Status |
-|---|---|---|---|
-| 1 | `L` | Listing status (`L` listed; `U` unlisted) | `L` seen in [1]; TODO confirm `U` |
-| 2-6 | `17110` | Industry code | Seen in [1]; TODO official source |
-| 7-8 | `MH` | State | Seen in [1]; TODO full code list |
-| 9-12 | `1973` | Year of incorporation | Seen in [1] |
-| 13-15 | `PLC` | Company type | See below |
-| 16-21 | `019786` | Registration number | TODO official source |
-
-Type codes listed by [2], not yet verified: `PLC` public, `PTC` private, `OPC` one person company, `NPL` not-for-profit, `FTC` subsidiary of a foreign company, `GOI` Government of India, `SGC` state government, `FLC` financial lease (public), `GAP` general association (public), `GAT` general association (private), `ULL` public with unlimited liability.
-
-TODO: confirm this list is complete (for example, private unlimited companies).
-
-### LLPIN
-Task brief example: `AAA-1234` (three letters, hyphen, four digits).
-
-According to [3], an LLPIN carries no coded information. *Planned:* for LLPs, show state, year and listing status as "not part of an LLPIN" instead of guessing. TODO confirm in Phase 0.2.
-
-### Sources
-1. https://www.tatacapital.com/blog/loan-for-business/what-is-cin-number/?paged=88
-2. https://www.bajajfinserv.in/what-is-cin
-3. https://www.incorpx.io/blog/llpin-llp-identification-number
-4. TODO official MCA or legal source
-
-### Open questions
-- One third-party page (https://taxclue.in/tools/llp-search/) describes a different LLPIN format. TODO check.
-- Which state codes are valid, including older ones?
-- What is the earliest plausible year of incorporation?
+- **CIN:** 21 characters: listing status, industry code, state or RoC code, year, ownership code, registration number.
+- **LLPIN:** `AAA-1234`. State, year and listing status are not read from it.
+- **Format only:** nothing is looked up with MCA.
+- Some codes are unconfirmed; the rules file says which.
 
 ## Edge cases (*Planned*, to be confirmed by tests)
 | Input | Proposed behaviour |
