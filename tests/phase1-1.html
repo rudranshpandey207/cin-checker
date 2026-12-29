@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Phase 1.1 tests</title>
+<h1>Phase 1.1: cleaning and classification</h1>
+<p id="summary">Tests did not run. Check that js/classify.js exists.</p>
+<ol id="results"></ol>
+<script src="../js/classify.js"></script>
+<script>
+(function () {
+  var C = window.CinClassify;
+  var CIN = 'L17110MH1973PLC019786';
+  var passed = 0, total = 0;
+
+  function one(input) { return C.parseInput(input)[0]; }
+
+  function check(name, actual, expected) {
+    var ok = JSON.stringify(actual) === JSON.stringify(expected);
+    total++; if (ok) passed++;
+    var li = document.createElement('li');
+    li.textContent = (ok ? 'PASS  ' : 'FAIL  ') + name +
+      (ok ? '' : '  | expected ' + JSON.stringify(expected) + ' got ' + JSON.stringify(actual));
+    document.getElementById('results').appendChild(li);
+  }
+
+  check('standard CIN', one(CIN).type, 'CIN');
+  check('standard LLPIN', one('AAA-1234').type, 'LLPIN');
+  check('lowercase is capitalised', one(CIN.toLowerCase()).value, CIN);
+  check('lowercase is noted', one('aaa-1234').wasLowercase, true);
+  check('spaces and tabs are trimmed', one('  \t' + CIN + '   ').value, CIN);
+  check('original text is kept', one('  aaa-1234 ').raw, '  aaa-1234 ');
+  check('space inside is not removed', [one('AAA 1234').type, one('AAA 1234').value], ['UNKNOWN', 'AAA 1234']);
+  check('space inside has a reason', /space/.test(one('L17110 MH1973PLC019786').reason), true);
+  check('blank lines skipped, line numbers kept',
+    C.parseInput('\n\n' + CIN + '\n   \nAAA-1234\n').map(function (e) { return e.lineNumber; }), [3, 5]);
+  check('Windows line endings', C.parseInput(CIN + '\r\nAAA-1234').length, 2);
+  check('empty input', C.parseInput(''), []);
+  check('only blank lines', C.parseInput('\n \n\t\n'), []);
+  check('no input at all', C.parseInput(undefined), []);
+  check('duplicates flagged and kept',
+    C.parseInput(CIN + '\nAAA-1234\n ' + CIN.toLowerCase()).map(function (e) { return e.duplicateOf; }), [null, null, 1]);
+  check('AAA1234 duplicates AAA-1234', C.parseInput('AAA-1234\nAAA1234')[1].duplicateOf, 1);
+  check('missing hyphen is still an LLPIN candidate', [one('AAA1234').type, one('AAA1234').hasHyphen], ['LLPIN', false]);
+  check('two hyphens', one('AAA--1234').type, 'UNKNOWN');
+  check('long dash', /long dash/.test(one('AAA\u20131234').reason), true);
+  check('letter O in LLPIN digits', /O and 0/.test(one('AAA-12O4').reason), true);
+  check('20-character CIN', /has 20 characters/.test(one(CIN.slice(0, 20)).reason), true);
+  check('22-character CIN', /has 22 characters/.test(one(CIN + '1').reason), true);
+  check('hidden character', /hidden/.test(one('AAA-12\u200B34').reason), true);
+  check('look-alike letter is not turned into I', one('AA\u0131-1234').type, 'UNKNOWN');
+  check('random junk', one('hello world!').type, 'UNKNOWN');
+  check('junk has a reason', one('12345').reason.length > 0, true);
+  check('HTML stays plain text', one('<b>x</b>').type, 'UNKNOWN');
+  check('10,000 lines all kept', C.parseInput(new Array(10000).fill(CIN).join('\n')).length, 10000);
+
+  document.getElementById('summary').textContent =
+    passed + ' of ' + total + ' passed' + (passed === total ? '.' : '. Look for FAIL below.');
+})();
+</script>
+</html>
