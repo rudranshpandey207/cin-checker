@@ -122,10 +122,35 @@ The code may not match where the state stood at incorporation: the MCA list show
 | `OPC` | One person company | Secondary | [Bajaj Finserv](https://www.bajajfinserv.in/what-is-cin), [O](https://ofinlegal.com/tools-calculators/cin-llpin-lookup/), record [U21003JK2023OPC015032](https://www.filesure.in/company/mayur-ayurvedic-home-opc-private-limited/U21003JK2023OPC015032) |
 | `NGO` | None found | **Unverified** | No source |
 
-Notes:
-- Some company blogs read `FLC` as "financial lease company" and `FTC` as "subsidiary of a foreign company". The official wording above differs, so we use the official wording.
-- "Section 25" is the 1956 Act term. Calling `NPL` a "Section 8 company" rests on [O](https://ofinlegal.com/tools-calculators/cin-llpin-lookup/) (Secondary).
-- The MoSPI table does not list `OPC`.
+#### Legacy ownership table, verbatim
+From the [MoSPI/ASI 2016-17 instructions](https://www.mospi.gov.in/sites/default/files/publication_reports/instruction_for_filling_part-I-II_ASI_Schd16-17.pdf), introduced as "Ownership codes in CIN are given as follows:". Text as returned by the page reader; the PDF is the authority.
+
+| Code | Wording in the source |
+|---|---|
+| `GOI` | Union Government company |
+| `SGC` | State Government company |
+| `PLC` | Public limited Indian Non-government Company |
+| `PTC` | Private limited Indian Non-government Company |
+| `FLC` | Public limited foreign company incorporated in India |
+| `FTC` | Private limited foreign company incorporated in India |
+| `ULL` | Unlimited liabilities Public |
+| `ULT` | Unlimited liabilities Private |
+| `GAP` | Guarantee & Association Public |
+| `GAT` | Guarantee & Association Private |
+| `NPL` | Section 25 company |
+
+#### `NPL`: Section 25 and Section 8
+| Claim | Tag | Source |
+|---|---|---|
+| "Section 25 company" refers to the licence under section 25 of the Companies Act, 1956 | **Verified** (excerpt) | [MCA, 1956 regulations](https://www.mca.gov.in/Ministry/actsbills/rules/CR1956.pdf) |
+| The Companies Act, 2013 provides for not-for-profit (charitable object) companies in section 8 | **Verified** (excerpt) | [MCA, Companies Act 2013](https://www.mca.gov.in/content/dam/mca/pdf/CompaniesAct2013.pdf) |
+| Old section 25 companies are today's section 8 companies, so `NPL` is shown as "Section 8 not-for-profit company" | Secondary | [O](https://ofinlegal.com/tools-calculators/cin-llpin-lookup/) |
+
+#### Source conflict and provenance
+- **`FLC`:** several third-party pages, including [Bajaj Finserv](https://www.bajajfinserv.in/what-is-cin), call it a "Financial Lease Company". The MoSPI/ASI table says "Public limited foreign company incorporated in India". We use MoSPI.
+- **`GAP` / `GAT`:** some pages read these as "General Association". The MoSPI/ASI table says "Guarantee & Association" (Public / Private). We use MoSPI.
+- **`OPC`:** not in this legacy table, but it **must stay in the validator's allow-list** (sources in the ownership table above).
+- **Survey instruction:** "CIN is to be filled in only for those units for which type of organisation code is 4, 5, 6 or 7." This tells survey respondents when to fill in the field. It is **not** a CIN format rule and must not be implemented as one.
 
 ## 2. LLPIN
 Example: `AAA-1234`
