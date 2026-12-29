@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Phase 2.3 tests</title>
+<h1>Phase 2.3: empty, junk and long input</h1>
+<p id="summary">Tests did not run. Check that the files in js/ exist.</p>
+<p>Stress test: copy a list, then paste it into <a href="../index.html">the checker</a>.
+  <button data-lines="1000">Copy 1,000 lines</button>
+  <button data-lines="2000">Copy 2,000 lines</button>
+  <button data-lines="5000">Copy 5,000 lines</button>
+  <span id="copied" role="status"></span></p>
+<ol id="results"></ol>
+<script src="../js/rules.js"></script>
+<script src="../js/classify.js"></script>
+<script src="../js/validate-cin.js"></script>
+<script src="../js/validate-llpin.js"></script>
+<script src="../js/check.js"></script>
+<script src="../js/export.js"></script>
+<script>
+(function () {
+  var run = window.CinCheck.checkText;
+  var CIN = 'L17110MH1973PLC019786';
+  var passed = 0, total = 0;
+  function check(name, ok, detail) {
+    total++; if (ok) passed++;
+    var li = document.createElement('li');
+    li.textContent = (ok ? 'PASS  ' : 'FAIL  ') + name + (ok ? '' : '  | ' + String(JSON.stringify(detail)).slice(0, 300));
+    document.getElementById('results').appendChild(li);
+  }
+  function said(s) { return run(s).entries[0].errors[0].message; }
+
+  check('spaces, tabs and blank lines give no entries', run('  \n\t\n \u00a0 \r\n').summary.total === 0);
+  check('two numbers on a line', /2 numbers on one line/.test(said(CIN + ', AAA-1234')), said(CIN + ', AAA-1234'));
+  check('a paragraph of numbers', /300 numbers/.test(said(new Array(300).fill(CIN).join(' '))));
+  check('a paragraph of words', /characters\. Put one/.test(said(new Array(200).join('word '))));
+  check('one spaced LLPIN is not two numbers', /space/.test(said('AAA 1234')), said('AAA 1234'));
+  ['\ud83d\ude00\ud83c\udf89', '!!!@@@###', '\u0928\u092e\u0938\u094d\u0924\u0947', '()()()'].forEach(function (junk) {
+    var e = run(junk).entries[0];
+    check('junk is invalid, not a crash: ' + junk, e.status === 'invalid' && e.errors.length === 1, e);
+  });
+  check('emoji count as one character each', /has 100 characters/.test(said(new Array(101).join('\ud83d\ude00'))), said(new Array(101).join('\ud83d\ude00')));
+  check('blank lines keep line numbers', run(new Array(500).join('\n') + CIN).entries[0].lineNumber === 500);
+  var huge = window.CinExport.toTable(run(new Array(50000).join('x')).entries)[1][1];
+  check('very long cell is cut for spreadsheets', huge.length < 32767 && /cut: too long/.test(huge), huge.length);
+
+  function makeList(n) {
+    var mix = [CIN, 'AAA-1234', 'AAC-12O4', 'L72200KA2015PTC123456', 'hello'];
+    var lines = [];
+    for (var i = 0; i < n; i++) lines.push(mix[i % mix.length]);
+    return lines.join('\n');
+  }
+  var big = run(makeList(5000));
+  check('5,000 lines are all counted', big.summary.total === 5000 && big.summary.valid === 2000 &&
+    big.summary.warning === 1000 && big.summary.invalid === 2000, big.summary);
+  check('5,000 lines are all exported', window.CinExport.toTable(big.entries).length === 5001);
+
+  Array.prototype.forEach.call(document.querySelectorAll('button[data-lines]'), function (button) {
+    button.addEventListener('click', function () {
+      var note = document.getElementById('copied');
+      navigator.clipboard.writeText(makeList(Number(button.dataset.lines))).then(
+        function () { note.textContent = 'Copied. Now paste into the checker.'; },
+        function () { note.textContent = 'This browser blocked copying.'; });
+    });
+  });
+
+  document.getElementById('summary').textContent =
+    passed + ' of ' + total + ' passed' + (passed === total ? '.' : '. Look for FAIL below.');
+})();
+</script>
+</html>

@@ -1,5 +1,6 @@
 /*
- * Phases 2.1-2.2: connect the page to CinCheck.checkText, filter and export.
+ * Phases 2.1-2.3: connect the page to CinCheck.checkText, filter, export and
+ * draw long lists in batches.
  * Pasted text is only ever written with textContent, never as HTML.
  */
 (function () {
@@ -37,7 +38,14 @@
     { key: 'duplicate', label: 'Duplicates', match: function (e) { return e.duplicateOf !== null; } }
   ];
 
+  var more = document.getElementById('more');
+
+  // Rows drawn at a time. Counts, filters and export always use the full list.
+  var BATCH = 200;
+  var MAX_SHOWN_CHARS = 80;
+
   var entries = [];
+  var drawn = 0;
   var current = FILTERS[0];
 
   function el(tag, className, text) {
@@ -45,6 +53,13 @@
     if (className) node.className = className;
     if (text !== undefined && text !== null) node.textContent = text;
     return node;
+  }
+
+  // Keep a pasted paragraph from filling the screen. Splits by whole characters.
+  function shorten(value) {
+    if (value.length <= MAX_SHOWN_CHARS) return value;
+    var start = Array.from(value.slice(0, MAX_SHOWN_CHARS * 2)).slice(0, MAX_SHOWN_CHARS).join('');
+    return start + '\u2026 (' + Array.from(value).length.toLocaleString('en-IN') + ' characters)';
   }
 
   function pair(label, value, className) {
@@ -86,7 +101,7 @@
     var item = el('li', 'row ' + entry.status);
 
     var head = el('div', 'row-head');
-    head.appendChild(el('h3', 'number', entry.value));
+    head.appendChild(el('h3', 'number', shorten(entry.value)));
     head.appendChild(el('span', 'status', STATUS[entry.status]));
     item.appendChild(head);
 
@@ -114,23 +129,40 @@
     return entries.filter(current.match);
   }
 
-  // Show only the rows that match, and say what copy and download will include.
+  function number(n) {
+    return n.toLocaleString('en-IN');
+  }
+
+  // Add the next batch of matching rows to the page.
+  function drawMore(list) {
+    var fragment = document.createDocumentFragment();
+    list.slice(drawn, drawn + BATCH).forEach(function (entry) { fragment.appendChild(row(entry)); });
+    rows.appendChild(fragment);
+    drawn = Math.min(drawn + BATCH, list.length);
+
+    var left = list.length - drawn;
+    more.hidden = !left;
+    more.textContent = 'Show ' + number(Math.min(BATCH, left)) + ' more (' + number(left) + ' left)';
+
+    var all = current.key === 'all';
+    var text = !list.length ? 'No lines under ' + current.label + '.'
+      : all ? 'Copy and download include every line.'
+      : 'Copy and download include only the ' + number(list.length) + ' under ' + current.label + '.';
+    if (left) text = 'Showing ' + number(drawn) + ' of ' + number(list.length) + '. ' + text;
+    shown.textContent = text;
+  }
+
   function applyFilter(filter) {
     current = filter;
-    var count = 0;
-    entries.forEach(function (entry, index) {
-      var match = filter.match(entry);
-      rows.children[index].hidden = !match;
-      if (match) count++;
-    });
     Array.prototype.forEach.call(filters.children, function (button) {
       button.setAttribute('aria-pressed', String(button.dataset.key === filter.key));
     });
-    shown.textContent = !count ? 'No lines under ' + filter.label + '.'
-      : filter.key === 'all' ? 'Copy and download include every line.'
-      : 'Showing ' + count + ' of ' + entries.length + '. Copy and download include only these.';
-    document.getElementById('copy').disabled = !count;
-    document.getElementById('download').disabled = !count;
+    var list = visible();
+    rows.textContent = '';
+    drawn = 0;
+    drawMore(list);
+    document.getElementById('copy').disabled = !list.length;
+    document.getElementById('download').disabled = !list.length;
     exportStatus.textContent = '';
   }
 
@@ -142,7 +174,7 @@
       button.dataset.key = filter.key;
       button.appendChild(el('span', 'filter-label', filter.label));
       button.appendChild(document.createTextNode(' '));
-      button.appendChild(el('span', 'filter-count', entries.filter(filter.match).length));
+      button.appendChild(el('span', 'filter-count', number(entries.filter(filter.match).length)));
       button.addEventListener('click', function () { applyFilter(filter); });
       filters.appendChild(button);
     });
@@ -192,6 +224,8 @@
     rows.textContent = '';
     filters.textContent = '';
     entries = [];
+    drawn = 0;
+    more.hidden = true;
     message.classList.remove('sr-only');
     message.textContent = text || '';
   }
@@ -199,13 +233,10 @@
   function check() {
     var out = window.CinCheck.checkText(input.value);
     if (!out.entries.length) {
-      reset('Nothing to check yet. Paste a number, or load the sample data.');
+      reset('There is nothing to check yet. Paste one CIN or LLPIN per line, or press Load sample data.');
+      input.focus();
       return;
     }
-    var fragment = document.createDocumentFragment();
-    out.entries.forEach(function (entry) { fragment.appendChild(row(entry)); });
-    rows.textContent = '';
-    rows.appendChild(fragment);
     entries = out.entries;
     showFilters();
     applyFilter(FILTERS[0]);
@@ -237,6 +268,7 @@
     check();
   });
 
+  more.addEventListener('click', function () { drawMore(visible()); });
   document.getElementById('copy').addEventListener('click', copy);
   document.getElementById('download').addEventListener('click', download);
 

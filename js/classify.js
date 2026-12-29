@@ -23,8 +23,26 @@
       .replace(/[a-z]/g, function (c) { return c.toUpperCase(); });
   }
 
+  // No single mistyped number is longer than this.
+  var LONG_LINE = 60;
+
+  // How many separate CINs or LLPINs were typed on one line.
+  function countNumbers(value) {
+    return value.split(/[\s,;|]+/).filter(function (part) {
+      return looksLikeCin(part) || looksLikeLlpin(part);
+    }).length;
+  }
+
   // Why a cleaned value is neither a CIN nor an LLPIN candidate.
   function explainUnknown(value) {
+    var numbers = countNumbers(value);
+    if (numbers > 1) {
+      return 'Has ' + numbers + ' numbers on one line. Put each one on its own line.';
+    }
+    if (value.length > LONG_LINE) {
+      // Array.from counts an emoji as one character, not two.
+      return 'This line has ' + Array.from(value).length.toLocaleString('en-IN') + ' characters. Put one CIN or LLPIN on each line.';
+    }
     var compact = value.replace(/ /g, '');
     if (/[\u00AD\u200B-\u200F\u2060\uFEFF]/.test(value)) {
       return 'Contains a hidden character. Delete the line and type it again.';

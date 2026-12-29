@@ -2,7 +2,7 @@
 
 Paste a list of Indian company CINs and LLPINs, one per line, and see what each one means.
 
-> **Status: Phase 2.2 (filters and export). Not yet deployed.** Anything marked *Planned* does not exist. Anything marked **TODO** is not yet known or verified.
+> **Status: Phase 2.3 (empty, junk and long input). Not yet deployed.** Anything marked *Planned* does not exist. Anything marked **TODO** is not yet known or verified.
 
 - **Live page:** TODO (Phase 4.1)
 - **Repository:** https://github.com/rudranshpandey207/cin-checker
@@ -28,7 +28,7 @@ Plain HTML, CSS and JavaScript. No framework, build step or server.
 | Entry point | `js/check.js` | `checkText(text)`: clean, route each line, return results to display |
 | Export | `js/export.js` | Build the CSV file and the copied text; block spreadsheet formulas |
 | Interface | `index.html`, `css/styles.css`, `js/app.js` | The page: read input, show summary and results |
-| Tests | `tests/phase1-1.html` to `phase2-2.html` | Run the checks in a browser |
+| Tests | `tests/phase1-1.html` to `phase2-3.html` | Run the checks in a browser |
 
 Scripts will be ordinary (non-module) scripts, so the page also opens by double-clicking `index.html`.
 
@@ -53,10 +53,10 @@ Full tables, sources and confidence tags are in [docs/CIN_LLPIN_RULES.md](docs/C
 - Some codes are unconfirmed; the rules file says which.
 
 ## Edge cases
-Handling of very long lists on screen is still to be tested (Phase 2.3).
+Long lists are drawn 200 lines at a time. Counts, filters, copy and CSV always cover the whole list.
 | Input | Behaviour |
 |---|---|
-| Nothing | Short prompt with an example, no error |
+| Nothing | Short prompt pointing to the sample data, no error and no counts |
 | Blank lines | Ignored |
 | Extra spaces | Trimmed |
 | Lowercase | Accepted, shown in capitals, with a note |
@@ -65,8 +65,9 @@ Handling of very long lists on screen is still to be tested (Phase 2.3).
 | Unknown state or type code | Name the code |
 | Year in the future | Invalid |
 | Duplicates | Flagged |
-| Very long list | Stays usable; TODO set and test a limit |
+| Very long list | 200 lines drawn at a time, with a "Show more" button |
 | Text that is neither | Say so plainly |
+| Several numbers on one line, or a pasted paragraph | Ask for one per line; show only the first 80 characters |
 
 ## Run it
 Tests: open the pages in `tests/` in a browser.

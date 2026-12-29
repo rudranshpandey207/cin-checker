@@ -11,10 +11,14 @@
   var STATUS = { valid: 'Valid', warning: 'Valid, with a warning', invalid: 'Invalid' };
   var SCOPE = 'Format only, not looked up with MCA';
 
+  // Excel cells hold at most 32,767 characters.
+  var MAX_CELL = 32000;
+
   // One line per cell, and nothing a spreadsheet would run as a formula.
   function safe(value) {
     if (value === null || value === undefined) return '';
     var text = String(value).replace(/[\t\r\n]+/g, ' ');
+    if (text.length > MAX_CELL) text = text.slice(0, MAX_CELL) + ' [cut: too long for a cell]';
     return /^\s*[=+\-@]/.test(text) ? "'" + text : text;
   }
 
